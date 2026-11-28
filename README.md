@@ -4,14 +4,14 @@ An interactive personal portfolio built with **React and Vite**. Instead of a tr
 
 The mosaic is made of genuine squares. Its geometry varies procedurally, its colors flow continuously across the canvas, and its entries open into detailed pages through a shared flashback-style navigation transition.
 
-> **Project status:** An evolving personal website. Some archive entries and illustrations are intentionally labeled examples; they should be replaced with verified content before treating the site as a finished public record.
+> **Project status:** An evolving personal website with a temporary archive growth demo and illustrated covers for some entries.
 
 ## Getting started
 
 **Requirements:** Node.js 20+ recommended, npm, and network access for the initial dependency installation.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -28,7 +28,7 @@ Run the automated layout and behavior tests with:
 npm test
 ```
 
-The project uses client-side routes such as `/projects` and `/archive/writing`. When deploying, configure your hosting provider to serve `index.html` as the fallback for these paths so direct visits and page refreshes work.
+Deploy the contents of `dist/` to a static host. The portfolio uses client-side routes for `/`, `/projects`, `/writing`, `/contact`, and `/archive/<id>`. Configure the host to serve `index.html` as the fallback for page routes so direct visits and refreshes work.
 
 ## The experience
 
@@ -52,6 +52,10 @@ The project uses client-side routes such as `/projects` and `/archive/writing`. 
 - The rails scroll automatically. In Archive Mode, the squares reconfigure into an edge-to-edge grid with a column count adapted to the viewport.
 - On smaller rails, images take priority over tiny, unreadable captions; the full title and details remain available after opening an entry.
 - The responsive layout adapts when the window is resized or a device changes orientation.
+
+### Literary Explorer
+
+The Writing page and the Writing and Literary Club archive entries include an author picker, browsable quotations, and a saved-quotes view. The browser fetches quotes from Wikiquote and author records from Open Library in parallel. Live results require internet access and use public endpoints without API keys. Saved quotes are stored locally in the browser.
 
 ## Geometry: varied, but stable
 
@@ -96,7 +100,7 @@ Three circular controls hover directly over the collage, without a conventional 
 
 The controls fade out after **3 seconds of inactivity** and reappear on pointer, touch, wheel, or keyboard interaction. They do not block the collage while hidden. Keyboard focus is also considered when hiding them.
 
-Theme and language preferences are stored locally in the browser. The language switch covers supported UI strings and entry titles/summaries; longer entry descriptions remain in their supplied language unless translated separately.
+Theme and language preferences are stored locally in the browser. The language switch covers interface strings and any Arabic entry fields supplied in the content data.
 
 ## Managing achievements
 
@@ -120,9 +124,20 @@ Edit **`src/data/achievements.js`** to add, update, or remove real entries. Each
 
 Images placed in `public/art/` can be referenced as `/art/filename.jpg`, `.png`, `.webp`, or `.svg`. Use real photographs and screenshots where possible. Replace `example.com` with a working destination; omit `links` or use an empty array when no verified URL exists.
 
-Entries may also have `titleAr`, `categoryAr`, and `summaryAr` for translated labels. Keep IDs unique and stable so links such as `/archive/new-project` remain dependable.
+Optional Arabic fields include `titleAr`, `categoryAr`, `summaryAr`, `bodyAr`, `metaAr`, `captionAr`, and `imageAltAr`. Individual links can have a `labelAr`. Keep IDs unique and stable so links such as `/archive/new-project` remain dependable.
 
-The original React prototype includes entries adapted from the earlier portfolio (software projects, writing, and reading interests), plus **four explicitly marked sample entries**. The demo dock creates additional temporary samples. **An interest or sample must not be presented as an award or completed achievement.**
+The archive starts with the entries in `achievements`. The growth-demo dock generates temporary, labeled entries from `sampleTemplates` in the same file.
+
+### Optimizing images
+
+After adding or updating raster artwork, run these commands from the project root to regenerate responsive WebP variants in `public/optimized/` and their manifest in `src/data/optimizedImages.json`.
+
+```bash
+python -m pip install Pillow
+python scripts/optimize-images.py
+```
+
+The app uses the manifest to offer multiple image sizes, and assets without a manifest entry are served from their original paths.
 
 ### Content and contact notes
 
@@ -132,7 +147,7 @@ The original React prototype includes entries adapted from the earlier portfolio
 
 ## Customizing the appearance
 
-Most of the visual design lives in **`src/styles/global.css`**.
+The React app loads **`src/styles/global.css`** from `src/main.jsx`. The repository also contains earlier stylesheets at `css/styles.css` and `src/global.css`.
 
 | What to change | Where to look |
 | --- | --- |
@@ -163,37 +178,65 @@ These are architectural optimizations, **not a guarantee of a particular frame r
 ## Project structure
 
 ```text
+index.html                      Vite HTML entry point
+package.json                    npm scripts and dependencies
+package-lock.json               Locked npm dependencies
+README.md                       Project guide
+css/
+  styles.css                    Earlier portfolio stylesheet
+dist/                           Generated production site and bundled assets
+docs/
+  mosaic-growth.svg             Historical growth illustration
+  AI-Conversation.md            AI conversation record
+  AI Declaration.md.pdf         AI declaration
+  ai-usage-report.md            AI usage report
+  Artifacts/                    Assignment evidence and archived snapshots
+presentation/
+  slides.pdf                    Presentation slides
+  demo-video.mp4                Website demonstration
+public/
+  portrait.png                  Portfolio portrait
+  art/                          Original project and archive images
+  optimized/                    Responsive WebP variants and other image assets
+scripts/
+  make_art.py                   Generates SVG illustrations
+  make_diagram.py               Generates the historical growth diagram
+  optimize-images.py            Generates responsive images and their manifest
 src/
+  main.jsx                      React entry point
   App.jsx                       App state, routes, archive mode, navigation
+  global.css                    Earlier React stylesheet
   components/
     ArchiveMosaic.jsx           Tiles, visible-window rendering, scrolling
     PortfolioPanel.jsx          Home, projects, writing, contact, entry pages
+    LiteraryExplorer.jsx        Author lookup, quotations, and saved quotes
     FloatingControls.jsx        Theme, language, and archive buttons
     TransitionLayer.jsx         Zoom/flashback navigation overlay
     Icons.jsx                   Shared icons
   content/
     translations.js             English/Arabic interface strings
+    localizeEntry.js            Localized entry fields, captions, and alt text
   data/
     achievements.js             Archive entries and demo samples
+    optimizedImages.json        Responsive image manifest
   hooks/
     useViewport.js              Responsive viewport measurements
   lib/
     mosaicLayout.js             Square geometry and responsive projection
     visibleMosaicTiles.js       Viewport-based tile selection
     ambientPattern.js           Procedural decorative SVGs
+    ambientPattern.test.js      Decorative pattern tests
     autoScroll.js               Easing, pauses, looping/rewind behavior
+    imageAssets.js              Responsive image and variant selection helpers
+    literaryApis.js             Wikiquote and Open Library requests and parsing
   styles/
     global.css                  Themes, layout, typography, animation
-public/
-  portrait.png                  Portfolio portrait
-  art/                          Project and sample images/illustrations
 tests/
-  *.test.js                     Geometry, scrolling, and behavior checks
-docs/
-  mosaic-growth.*               Early growth illustration (historical)
+  *.test.js                     Layout, scrolling, controls, localization,
+                                literary API, and image checks
 ```
 
-**Note on `docs/mosaic-growth.*`:** The included diagram was made for an earlier fixed-module iteration and should be treated as a historical illustration, **not a specification of the current procedural layout**.
+The growth diagram in `docs/mosaic-growth.svg` depicts an earlier fixed-module layout.
 
 ## Accessibility and deployment checklist
 

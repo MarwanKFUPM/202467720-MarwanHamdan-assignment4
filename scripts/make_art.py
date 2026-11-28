@@ -1,7 +1,7 @@
 from pathlib import Path
 from html import escape
 from math import sin,cos,pi
-base=Path(__file__).parent/'public'/'art'
+base=Path(__file__).resolve().parents[1]/'public'/'art'
 base.mkdir(parents=True,exist_ok=True)
 items={
 'portfolio':('#18373d','#b7c6b5','PORTFOLIO','// a place for everything','browser'),

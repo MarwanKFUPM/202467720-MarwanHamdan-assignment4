@@ -1,7 +1,7 @@
 from pathlib import Path
 from html import escape
 import cairosvg
-base=Path(__file__).parent
+base=Path(__file__).resolve().parents[1]
 out=[]
 W,H=1280,720
 out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}">')
