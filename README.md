@@ -4,7 +4,7 @@ An interactive personal portfolio built with **React and Vite**. Instead of a tr
 
 The mosaic is made of genuine squares. Its geometry varies procedurally, its colors flow continuously across the canvas, and its entries open into detailed pages through a shared flashback-style navigation transition.
 
-> **Project status:** An evolving personal website with a temporary archive growth demo and illustrated covers for some entries.
+> **Project status:** An evolving personal website with illustrated covers for some entries.
 
 ## Getting started
 
@@ -44,7 +44,6 @@ Deploy the contents of `dist/` to a static host. The portfolio uses client-side 
 - The **Archive** control makes the central portfolio recede while the mosaic reorganizes into an edge-to-edge, scrollable square gallery.
 - The same archive content stays available; selecting an entry opens its detail view.
 - The mosaic is an *orderly asymmetric square tiling*, **not** a mathematically perfect squared square. Repeated square sizes are intentional so the collection can grow freely.
-- A temporary growth-demo dock can add or remove four clearly labeled example entries at a time. These additions are not saved to the achievement data file.
 
 ### Smaller screens
 
@@ -125,8 +124,6 @@ Edit **`src/data/achievements.js`** to add, update, or remove real entries. Each
 Images placed in `public/art/` can be referenced as `/art/filename.jpg`, `.png`, `.webp`, or `.svg`. Use real photographs and screenshots where possible. Replace `example.com` with a working destination; omit `links` or use an empty array when no verified URL exists.
 
 Optional Arabic fields include `titleAr`, `categoryAr`, `summaryAr`, `bodyAr`, `metaAr`, `captionAr`, and `imageAltAr`. Individual links can have a `labelAr`. Keep IDs unique and stable so links such as `/archive/new-project` remain dependable.
-
-The archive starts with the entries in `achievements`. The growth-demo dock generates temporary, labeled entries from `sampleTemplates` in the same file.
 
 ### Optimizing images
 
@@ -248,7 +245,6 @@ Before publishing, verify the following on the actual devices and browsers you i
 - [ ] Floating controls can be revealed and reached with keyboard and touch input.
 - [ ] `prefers-reduced-motion` is respected.
 - [ ] Each real project has correct content, images, alt text, and functioning links.
-- [ ] Temporary example entries are removed or remain clearly labeled.
 - [ ] Direct URLs and browser Back/Forward work after deployment.
 - [ ] A production build completes with `npm run build`.
 

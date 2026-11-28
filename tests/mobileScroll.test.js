@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { layoutMosaic } from '../src/lib/mosaicLayout.js';
-import { advanceAutoScroll, initialAutoScrollState } from '../src/lib/autoScroll.js';
+import {
+  advanceAutoScroll, initialAutoScrollState, pauseAutoScroll, resumeAutoScroll,
+  syncManualScrollPosition, SCROLL_RESUME_DELAY_MS,
+} from '../src/lib/autoScroll.js';
 
 const css = readFileSync(new URL('../src/styles/global.css', import.meta.url), 'utf8');
 const mosaicComponent = readFileSync(new URL('../src/components/ArchiveMosaic.jsx', import.meta.url), 'utf8');
@@ -31,7 +34,21 @@ test('fractional progress is accumulated across rounded iOS scrollTop values', (
   assert.ok(browserScrollTop > 100, 'autoscroll keeps moving even if the browser rounds scrollTop');
 });
 
-test('manual touch scrolling is reflected in resumed autoscroll position', () => {
-  assert.match(mosaicComponent, /if \(performance\.now\(\) < pauseUntil\.current\)/);
-  assert.match(mosaicComponent, /position: element\.scrollTop/);
+test('autoscroll resumes from the final touch momentum position', () => {
+  const pauseUntil = SCROLL_RESUME_DELAY_MS;
+  let state = pauseAutoScroll(initialAutoScrollState(80), 80, true);
+  state = syncManualScrollPosition(state, 130, 80, 200, pauseUntil);
+  assert.equal(state.position, 130);
+  state = syncManualScrollPosition(state, 160, 130, 400, pauseUntil);
+  assert.equal(state.position, 160);
+  assert.equal(state.phase, 'paused');
+  assert.equal(syncManualScrollPosition(state, 161, 160, 500, pauseUntil), state);
+  assert.equal(advanceAutoScroll(state, 100, 500).position, 160);
+
+  const resumed = resumeAutoScroll(state);
+  assert.equal(resumed.position, 160);
+  assert.equal(resumed.velocity, 0);
+  const next = advanceAutoScroll(resumed, 16, 500);
+  assert.ok(next.position > 160 && next.position < 161);
+  assert.equal(syncManualScrollPosition(next, 170, 160, pauseUntil, pauseUntil), next);
 });

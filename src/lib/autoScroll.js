@@ -46,6 +46,12 @@ export function pauseAutoScroll(state, position = state.position, immediate = fa
   };
 }
 
+export function syncManualScrollPosition(state, position, lastWrittenPosition, now, pauseUntil) {
+  // Ignore scroll events from the animation and subpixel rounding by the browser.
+  if (now >= pauseUntil || Math.abs(position - lastWrittenPosition) <= 1) return state;
+  return pauseAutoScroll(state, position, true);
+}
+
 /** Resume at zero speed from where the user left the archive. */
 export function resumeAutoScroll(state) {
   if (state.phase !== 'paused') return state;

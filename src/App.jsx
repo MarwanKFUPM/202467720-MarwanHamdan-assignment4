@@ -3,8 +3,7 @@ import ArchiveMosaic from './components/ArchiveMosaic.jsx';
 import FloatingControls from './components/FloatingControls.jsx';
 import PortfolioPanel from './components/PortfolioPanel.jsx';
 import TransitionLayer from './components/TransitionLayer.jsx';
-import Icon from './components/Icons.jsx';
-import { achievements, createSampleBatch } from './data/achievements.js';
+import { achievements } from './data/achievements.js';
 import { i18n } from './content/translations.js';
 import { useViewport } from './hooks/useViewport.js';
 import { computeMetrics } from './lib/mosaicLayout.js';
@@ -27,12 +26,10 @@ export default function App() {
   const [theme, setTheme] = useState(() => readPreference('living-archive-theme', 'light'));
   const [lang, setLang] = useState(() => readPreference('living-archive-language', 'en'));
   const [archive, setArchive] = useState(false);
-  const [demoCount, setDemoCount] = useState(0);
   const [transition, setTransition] = useState(null);
   const busy = useRef(false);
   const timers = useRef([]);
   const t = i18n[lang] || i18n.en;
-  const entries = useMemo(() => [...achievements, ...createSampleBatch(0, demoCount)], [demoCount]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -82,17 +79,10 @@ export default function App() {
   return (
     <div className={`site-shell ${archive ? 'site-shell--archive' : ''} ${responsive.compact ? 'site-shell--compact' : ''}`} style={{ '--panel-width': `${responsive.panelWidth}px` }}>
       <div className="site-grain" aria-hidden="true" />
-      <ArchiveMosaic entries={entries} viewport={viewport} archive={archive} lang={lang} onOpen={onTileOpen} layoutSeed={layoutSeed} />
+      <ArchiveMosaic entries={achievements} viewport={viewport} archive={archive} lang={lang} onOpen={onTileOpen} layoutSeed={layoutSeed} />
       <div className="panel-shadow" aria-hidden="true" />
-      <PortfolioPanel pathname={pathname} archive={archive} entries={entries} t={t} lang={lang} onNavigate={navigate} />
+      <PortfolioPanel pathname={pathname} archive={archive} entries={achievements} t={t} lang={lang} onNavigate={navigate} />
       <FloatingControls archive={archive} onToggleArchive={() => setArchive(v => !v)} theme={theme} onToggleTheme={() => setTheme(v => v === 'dark' ? 'light' : 'dark')} lang={lang} onToggleLanguage={() => setLang(v => v === 'en' ? 'ar' : 'en')} t={t} />
-      {archive && <aside className="archive-demo-dock" aria-label="Archive growth demo">
-        <div className="dock-copy"><span className="dock-kicker">{t.demoHeading}</span><span>{entries.length} {t.count} <span className="dock-hint">· {t.demoInfo}</span></span></div>
-        <div className="dock-actions">
-          <button type="button" onClick={() => setDemoCount(n => n + 4)} title={t.add} aria-label={t.add}><Icon name="plus" size={17}/><span>4</span></button>
-          <button type="button" onClick={() => setDemoCount(n => Math.max(0, n - 4))} disabled={!demoCount} title={t.remove} aria-label={t.remove}><Icon name="minus" size={17}/><span>4</span></button>
-        </div>
-      </aside>}
       <TransitionLayer transition={transition}/>
     </div>
   );

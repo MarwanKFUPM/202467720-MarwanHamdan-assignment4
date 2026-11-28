@@ -1,7 +1,7 @@
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { layoutMosaic } from '../lib/mosaicLayout.js';
 import { visibleMosaicTiles } from '../lib/visibleMosaicTiles.js';
-import { advanceAutoScroll, initialAutoScrollState, pauseAutoScroll, resumeAutoScroll, SCROLL_RESUME_DELAY_MS } from '../lib/autoScroll.js';
+import { advanceAutoScroll, initialAutoScrollState, pauseAutoScroll, resumeAutoScroll, syncManualScrollPosition, SCROLL_RESUME_DELAY_MS } from '../lib/autoScroll.js';
 import Icon from './Icons.jsx';
 import { localizeEntryField } from '../content/localizeEntry.js';
 import { createAmbientBackground } from '../lib/ambientPattern.js';
@@ -88,10 +88,12 @@ export default function ArchiveMosaic({ entries, viewport, archive, lang, onOpen
     const scroll = () => {
       // iOS can continue a touch gesture via momentum scroll after touchend.
       // Re-sync that position without replacing auto-generated subpixel offsets.
-      if (performance.now() < pauseUntil.current &&
-          Math.abs(element.scrollTop - lastWrittenPosition.current) > 1) {
-        scrollState.current = pauseAutoScroll(scrollState.current, element.scrollTop, true);
-        lastWrittenPosition.current = element.scrollTop;
+      const position = element.scrollTop;
+      const next = syncManualScrollPosition(scrollState.current, position,
+        lastWrittenPosition.current, performance.now(), pauseUntil.current);
+      if (next !== scrollState.current) {
+        scrollState.current = next;
+        lastWrittenPosition.current = position;
       }
       syncWindow();
     };
